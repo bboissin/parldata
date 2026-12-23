@@ -224,6 +224,7 @@ summary { cursor: pointer; color: var(--muted); }
 <th class=n>Median wait before</th></tr></thead><tbody id="transitions"></tbody></table></details>
 <div id="trace" aria-live="polite"></div>
 </section>
+<!-- Not ready yet.
 <section class="card" id="over-time">
 <h2>How fast the chambers answer each other</h2>
 <p>Each line is a draft on its way from one round to the next. Click one to trace it</p>
@@ -240,6 +241,7 @@ summary { cursor: pointer; color: var(--muted); }
 <th>Round</th><th class=n>Answers</th><th class=n>Same session</th><th class=n>Agrees</th>
 <th class=n>To conciliation</th><th class=n>Ends</th></tr></thead><tbody></tbody></table></details>
 </section>
+-->
 <div id="tip" hidden></div>
 <svg class="paints" aria-hidden="true"><defs>
 <linearGradient id="flow-0" gradientUnits="userSpaceOnUse" x1="60" x2="1000">
@@ -682,7 +684,8 @@ const endHighlight = () => graph().querySelector(".ways")?.remove();
 // The answers of the chambers to each other, by the session in which they came. Breaks
 // between sessions are drawn shorter than they are, so a line that crosses one waits.
 const overTime = (() => {
-  const card = document.getElementById("over-time"), picture = card.querySelector("svg");
+  // The section may be commented out in the page.
+  const card = document.getElementById("over-time"), picture = card?.querySelector("svg");
   const DAY = 864e5, LENGTH = 18, SHOWN = 5;
   // Every turn has a row, so that time goes on to the right and downwards. Drafts arrive at
   // the top of a row and leave at its bottom, and in between it shows those that stop there.
@@ -885,18 +888,18 @@ const overTime = (() => {
       html("p", "", turns + (turns === 1 ? " answer, " : " answers, ")
         + formatDays(points.at(-1).day - points[0].day)));
   }
-  picture.addEventListener("pointermove", (event) => {
+  picture?.addEventListener("pointermove", (event) => {
     clearTimeout(resting);
     if (pointed && findAt(event) === pointed) return point(event);
     resting = setTimeout(() => point(event), REST);
   });
-  picture.addEventListener("pointerleave", () => {
+  picture?.addEventListener("pointerleave", () => {
     clearTimeout(resting);
     pointed = null;
     tip.hidden = true;
     mark(marked);
   });
-  picture.addEventListener("click", (event) => {
+  picture?.addEventListener("click", (event) => {
     const found = findAt(event);
     if (!found) return;
     billInput.value = found.bill.number;
@@ -912,6 +915,7 @@ const overTime = (() => {
     },
     // Show those of the given drafts that have differences.
     draw(records) {
+      if (!card) return;
       drafts = bills.flatMap((bill) => bill.drafts.filter((draft) => records.has(draft))
         .map((draft) => read(bill, draft))).filter(Boolean);
       marked = null;
@@ -926,7 +930,7 @@ const overTime = (() => {
     },
     // Keep the draft that is traced on top.
     trace(draft) {
-      if (card.hidden) return;
+      if (!card || card.hidden) return;
       marked = drafts.find((found) => found.draft === draft) ?? null;
       mark(marked);
     },
