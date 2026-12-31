@@ -162,16 +162,22 @@ summary { cursor: pointer; color: var(--muted); }
 #plane { position: relative; overflow: clip; contain: strict;
   -webkit-tap-highlight-color: transparent; }
 #plane > * { position: absolute; top: 0; left: 0; min-width: 0; margin: 0; }
-#picture, #tails { color: var(--ink); will-change: opacity, transform;
+/* Lines are softer than text, so that many do not add up to black. The one pointed at is
+   in ink. */
+:root { --way: light-dark(#4f74ad, #86a8dc); }
+#picture, #tails { color: var(--way); will-change: opacity, transform;
   transition: opacity .15s .1s; }
-.pointing :is(#picture, #tails) { opacity: .16; }
+/* The way to the end has no dates of its own. */
+#tails { opacity: .5; }
+.pointing #picture { opacity: .3; }
+.pointing #tails { opacity: .15; }
 #frame .left { text-anchor: start; }
 #frame .week { font-size: 11px; }
 .session { fill: var(--chip); opacity: .55; }
 .level { stroke: var(--line); }
-.way { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.way { fill: none; stroke: var(--way); stroke-width: 1.2; stroke-linejoin: round; }
 .ellipsis { stroke-width: 2.6; stroke-linecap: round; }
-#picture circle { fill: var(--ink); }
+#picture circle { fill: var(--way); }
 #marks g { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
 #marks .ellipsis { stroke-width: 4; }
 #marks .around, #marks .around .ellipsis { stroke: var(--surface); stroke-width: 7; }
@@ -182,7 +188,7 @@ summary { cursor: pointer; color: var(--muted); }
 .below p { margin: 0; }
 .ages { white-space: nowrap; }
 .ages i { display: inline-block; width: 70px; height: 10px; margin: 0 4px; border-radius: 3px;
-  background: linear-gradient(90deg, transparent, var(--ink)); }
+  background: linear-gradient(90deg, transparent, var(--way)); }
 /* Phones: the numbers go below the words, and what still goes on is on the left. */
 .narrow #names { font-size: 13px; }
 .narrow #names span { display: none; }
@@ -552,10 +558,11 @@ function drawFrame() {
 
 function drawWays() {
   // Newer bills are stronger, and on top. The more there are, the fainter are all.
-  const usual = Math.min(Math.max(60 / ways.length, .1), .5);
+  const faintest = Math.min(60 / ways.length, .2);
+  const usual = Math.min(Math.max(75 / ways.length, .065), .6);
   ways.forEach((way, i) => {
     const age = ways.length > 1 ? i / (ways.length - 1) : 1;
-    way.opacity = Math.min(usual * (.2 + 2.6 * age ** 2.5), .95);
+    way.opacity = Math.min(faintest + usual * 2.4 * age ** 2.5, .95);
   });
   const places = new Set(ways.flatMap((way) => way.places.map((place) => toText([place]))));
   picture.replaceChildren(...ways.flatMap(({ line, dots, opacity }) => [
